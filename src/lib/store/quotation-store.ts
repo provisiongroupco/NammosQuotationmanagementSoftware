@@ -249,6 +249,22 @@ export function saveFloorPlanAnnotations(
   return quotation;
 }
 
+export function saveSiteImageIds(
+  id: string,
+  imageIds: string[]
+): Quotation | undefined {
+  const quotations = getQuotations();
+  const idx = quotations.findIndex((q) => q.id === id);
+  if (idx === -1) return undefined;
+
+  const quotation = quotations[idx];
+  quotation.siteImageIds = imageIds;
+  quotation.updatedAt = new Date().toISOString();
+
+  saveQuotations(quotations);
+  return quotation;
+}
+
 export function completeSiteVisit(
   id: string,
   measurements: SiteVisitMeasurement[],

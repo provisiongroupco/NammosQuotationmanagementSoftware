@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useRole } from '@/contexts/role-context';
@@ -9,8 +9,10 @@ import {
   completeSiteVisit,
   claimSiteVisit,
   saveFloorPlanAnnotations,
+  saveSiteImageIds,
   formatCurrency,
 } from '@/lib/store/quotation-store';
+import { saveImage, deleteImage, getImageUrls } from '@/lib/store/image-store';
 import { Quotation, FloorPlanAnnotation } from '@/types';
 import { FloorPlanAnnotator } from '@/components/floor-plan-annotator';
 import { FloorPlanAnnotationViewer } from '@/components/floor-plan-annotation-viewer';
@@ -37,7 +39,13 @@ import {
   ClipboardCheck,
   CheckCircle,
   PenLine,
+  Camera,
+  Plus,
+  Trash2,
+  X,
+  Loader2,
 } from 'lucide-react';
+import { v4 as uuidv4 } from 'uuid';
 
 export default function SiteVisitDetailPage() {
   const params = useParams();
@@ -48,6 +56,11 @@ export default function SiteVisitDetailPage() {
   const [showComplete, setShowComplete] = useState(false);
   const [annotatorOpen, setAnnotatorOpen] = useState(false);
   const [annotations, setAnnotations] = useState<FloorPlanAnnotation[]>([]);
+  const [siteImageIds, setSiteImageIds] = useState<string[]>([]);
+  const [siteImageUrls, setSiteImageUrls] = useState<Record<string, string>>({});
+  const [uploadingImages, setUploadingImages] = useState(false);
+  const [lightboxImage, setLightboxImage] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const refresh = () => {
     const q = getQuotationById(params.id as string);
@@ -59,12 +72,68 @@ export default function SiteVisitDetailPage() {
       if (q.floorPlanAnnotations) {
         setAnnotations(q.floorPlanAnnotations);
       }
+      if (q.siteImageIds) {
+        setSiteImageIds(q.siteImageIds);
+      }
     }
   };
 
   useEffect(() => {
     refresh();
   }, [params.id]);
+
+  // Load image URLs from IndexedDB when IDs change
+  useEffect(() => {
+    if (siteImageIds.length === 0) {
+      setSiteImageUrls({});
+      return;
+    }
+    let cancelled = false;
+    getImageUrls(siteImageIds).then((urls) => {
+      if (!cancelled) setSiteImageUrls(urls);
+    });
+    return () => {
+      cancelled = true;
+      // Revoke old object URLs
+      Object.values(siteImageUrls).forEach(URL.revokeObjectURL);
+    };
+  }, [siteImageIds]);
+
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files || files.length === 0 || !quotation) return;
+
+    setUploadingImages(true);
+    const newIds: string[] = [];
+
+    for (const file of Array.from(files)) {
+      const id = uuidv4();
+      await saveImage(id, file);
+      newIds.push(id);
+    }
+
+    const updatedIds = [...siteImageIds, ...newIds];
+    setSiteImageIds(updatedIds);
+    saveSiteImageIds(quotation.id, updatedIds);
+    setUploadingImages(false);
+
+    // Reset file input
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  };
+
+  const handleDeleteImage = async (imageId: string) => {
+    if (!quotation) return;
+    await deleteImage(imageId);
+
+    // Revoke the object URL
+    if (siteImageUrls[imageId]) {
+      URL.revokeObjectURL(siteImageUrls[imageId]);
+    }
+
+    const updatedIds = siteImageIds.filter((id) => id !== imageId);
+    setSiteImageIds(updatedIds);
+    saveSiteImageIds(quotation.id, updatedIds);
+  };
 
   if (!quotation) {
     return (
@@ -227,6 +296,96 @@ export default function SiteVisitDetailPage() {
               )}
             </CardContent>
           </Card>
+
+          {/* Site Images */}
+          <Card>
+            <CardHeader>
+              <div className="flex items-center justify-between">
+                <CardTitle className="text-base flex items-center gap-2">
+                  <Camera className="size-5 text-teal-400" />
+                  Site Images
+                  {siteImageIds.length > 0 && (
+                    <Badge variant="secondary" className="text-xs">
+                      {siteImageIds.length}
+                    </Badge>
+                  )}
+                </CardTitle>
+                {canEdit && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={uploadingImages}
+                    className="gap-1.5"
+                  >
+                    {uploadingImages ? (
+                      <Loader2 className="size-3.5 animate-spin" />
+                    ) : (
+                      <Plus className="size-3.5" />
+                    )}
+                    Add Photos
+                  </Button>
+                )}
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  className="hidden"
+                  onChange={handleImageUpload}
+                />
+              </div>
+            </CardHeader>
+            <CardContent>
+              {siteImageIds.length > 0 ? (
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  {siteImageIds.map((id) => (
+                    <div
+                      key={id}
+                      className="group relative aspect-[4/3] rounded-lg overflow-hidden border bg-secondary/30"
+                    >
+                      {siteImageUrls[id] ? (
+                        /* eslint-disable-next-line @next/next/no-img-element */
+                        <img
+                          src={siteImageUrls[id]}
+                          alt="Site photo"
+                          className="w-full h-full object-cover cursor-pointer hover:opacity-90 transition-opacity"
+                          onClick={() => setLightboxImage(siteImageUrls[id])}
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center">
+                          <Loader2 className="size-5 animate-spin text-muted-foreground" />
+                        </div>
+                      )}
+                      {canEdit && (
+                        <button
+                          onClick={() => handleDeleteImage(id)}
+                          className="absolute top-1.5 right-1.5 size-7 rounded-full bg-black/60 text-white opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center hover:bg-destructive"
+                        >
+                          <Trash2 className="size-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="flex flex-col items-center justify-center py-8 text-muted-foreground">
+                  <Camera className="size-10 mb-2 opacity-40" />
+                  <p className="text-sm">No site photos yet</p>
+                  {canEdit && (
+                    <Button
+                      variant="link"
+                      size="sm"
+                      className="mt-1"
+                      onClick={() => fileInputRef.current?.click()}
+                    >
+                      Upload photos
+                    </Button>
+                  )}
+                </div>
+              )}
+            </CardContent>
+          </Card>
         </div>
 
         {/* Sidebar */}
@@ -271,6 +430,10 @@ export default function SiteVisitDetailPage() {
                   <div className="flex justify-between text-sm">
                     <span className="text-muted-foreground">Annotations</span>
                     <span>{annotations.length}</span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span className="text-muted-foreground">Site Photos</span>
+                    <span>{siteImageIds.length}</span>
                   </div>
                 </div>
                 {quotation.siteVisitClaimedAt && (
@@ -337,6 +500,30 @@ export default function SiteVisitDetailPage() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* Image Lightbox */}
+      {lightboxImage && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
+          onClick={() => setLightboxImage(null)}
+        >
+          <Button
+            size="icon"
+            variant="ghost"
+            className="absolute top-4 right-4 text-white hover:bg-white/20"
+            onClick={() => setLightboxImage(null)}
+          >
+            <X className="size-5" />
+          </Button>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={lightboxImage}
+            alt="Site photo"
+            className="max-w-full max-h-[90vh] object-contain rounded-lg"
+            onClick={(e) => e.stopPropagation()}
+          />
+        </div>
+      )}
 
       {/* Floor Plan Annotator */}
       {annotatorOpen && quotation.floorPlanUrl && (

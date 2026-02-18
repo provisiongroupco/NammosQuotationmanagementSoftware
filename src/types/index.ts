@@ -90,6 +90,7 @@ export interface Quotation {
   siteVisitClaimedAt?: string;
   siteVisitCompletedAt?: string;
   floorPlanAnnotations?: FloorPlanAnnotation[];
+  siteImageIds?: string[];
   revisionNumber?: number;  // 1 = R1, 2 = R2, etc.
 }
 

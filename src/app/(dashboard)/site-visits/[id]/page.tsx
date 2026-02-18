@@ -44,7 +44,7 @@ export default function SiteVisitDetailPage() {
   const router = useRouter();
   const { role } = useRole();
   const [quotation, setQuotation] = useState<Quotation | null>(null);
-  const [technicianNote, setTechnicianNote] = useState('');
+  const [engineerNote, setEngineerNote] = useState('');
   const [showComplete, setShowComplete] = useState(false);
   const [annotatorOpen, setAnnotatorOpen] = useState(false);
   const [annotations, setAnnotations] = useState<FloorPlanAnnotation[]>([]);
@@ -53,8 +53,8 @@ export default function SiteVisitDetailPage() {
     const q = getQuotationById(params.id as string);
     if (q) {
       setQuotation(q);
-      if (q.siteVisitTechnicianNote) {
-        setTechnicianNote(q.siteVisitTechnicianNote);
+      if (q.siteVisitEngineerNote) {
+        setEngineerNote(q.siteVisitEngineerNote);
       }
       if (q.floorPlanAnnotations) {
         setAnnotations(q.floorPlanAnnotations);
@@ -77,12 +77,12 @@ export default function SiteVisitDetailPage() {
     );
   }
 
-  const isTechnician = role === 'technician';
+  const isSiteEngineer = role === 'site_engineer';
   const isInProgress = quotation.status === 'site_visit_in_progress';
   const isPending = quotation.status === 'pending_site_visit';
   const isComplete = quotation.status === 'site_visit_complete';
-  const canEdit = isTechnician && isInProgress;
-  const canClaim = isTechnician && isPending;
+  const canEdit = isSiteEngineer && isInProgress;
+  const canClaim = isSiteEngineer && isPending;
 
   const handleClaim = () => {
     const result = claimSiteVisit(quotation.id);
@@ -93,7 +93,7 @@ export default function SiteVisitDetailPage() {
   };
 
   const handleComplete = () => {
-    const result = completeSiteVisit(quotation.id, [], technicianNote || undefined, annotations.length > 0 ? annotations : undefined);
+    const result = completeSiteVisit(quotation.id, [], engineerNote || undefined, annotations.length > 0 ? annotations : undefined);
     if (result) {
       toast.success('Site visit completed');
       setShowComplete(false);
@@ -207,22 +207,22 @@ export default function SiteVisitDetailPage() {
             </CardContent>
           </Card>
 
-          {/* Technician Notes */}
+          {/* Site Engineer Notes */}
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">Technician Notes</CardTitle>
+              <CardTitle className="text-base">Site Engineer Notes</CardTitle>
             </CardHeader>
             <CardContent>
               {canEdit ? (
                 <Textarea
                   placeholder="Add notes about the site visit..."
-                  value={technicianNote}
-                  onChange={(e) => setTechnicianNote(e.target.value)}
+                  value={engineerNote}
+                  onChange={(e) => setEngineerNote(e.target.value)}
                   rows={4}
                 />
               ) : (
                 <p className="text-sm text-muted-foreground">
-                  {quotation.siteVisitTechnicianNote || 'No notes provided.'}
+                  {quotation.siteVisitEngineerNote || 'No notes provided.'}
                 </p>
               )}
             </CardContent>
@@ -254,7 +254,7 @@ export default function SiteVisitDetailPage() {
                     <span className="text-muted-foreground">Products</span>
                     <span>{quotation.items.length}</span>
                   </div>
-                  {!isTechnician && (
+                  {!isSiteEngineer && (
                     <div className="flex justify-between text-sm">
                       <span className="text-muted-foreground">Total Value</span>
                       <span className="font-medium text-primary">

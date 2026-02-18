@@ -58,7 +58,7 @@ export function createQuotation(
   parentQuotationId?: string,
   floorPlanUrl?: string,
   siteVisitMeasurements?: SiteVisitMeasurement[],
-  siteVisitTechnicianNote?: string,
+  siteVisitEngineerNote?: string,
   siteVisitClaimedAt?: string,
   siteVisitCompletedAt?: string,
   floorPlanAnnotations?: FloorPlanAnnotation[]
@@ -88,7 +88,7 @@ export function createQuotation(
     createdBy: creator,
     floorPlanUrl,
     siteVisitMeasurements,
-    siteVisitTechnicianNote,
+    siteVisitEngineerNote,
     siteVisitClaimedAt,
     siteVisitCompletedAt,
     floorPlanAnnotations,
@@ -216,7 +216,7 @@ export function claimSiteVisit(id: string): Quotation | undefined {
   quotation.siteVisitClaimedAt = new Date().toISOString();
   quotation.updatedAt = new Date().toISOString();
 
-  const version = createVersion(quotation, 'site_visit_in_progress', 'technician', 'Technician claimed site visit');
+  const version = createVersion(quotation, 'site_visit_in_progress', 'site_engineer', 'Site engineer claimed site visit');
   quotation.versions.push(version);
   quotation.currentVersion = version.versionNumber;
 
@@ -224,7 +224,7 @@ export function claimSiteVisit(id: string): Quotation | undefined {
 
   addNotification(
     'Site Visit Claimed',
-    `${quotation.referenceNumber} site visit has been claimed by a technician`,
+    `${quotation.referenceNumber} site visit has been claimed by a site engineer`,
     'salesperson',
     id,
     quotation.referenceNumber
@@ -252,7 +252,7 @@ export function saveFloorPlanAnnotations(
 export function completeSiteVisit(
   id: string,
   measurements: SiteVisitMeasurement[],
-  technicianNote?: string,
+  engineerNote?: string,
   annotations?: FloorPlanAnnotation[]
 ): Quotation | undefined {
   const quotations = getQuotations();
@@ -262,14 +262,14 @@ export function completeSiteVisit(
   const quotation = quotations[idx];
   quotation.status = 'site_visit_complete';
   quotation.siteVisitMeasurements = measurements;
-  quotation.siteVisitTechnicianNote = technicianNote;
+  quotation.siteVisitEngineerNote = engineerNote;
   if (annotations) {
     quotation.floorPlanAnnotations = annotations;
   }
   quotation.siteVisitCompletedAt = new Date().toISOString();
   quotation.updatedAt = new Date().toISOString();
 
-  const version = createVersion(quotation, 'site_visit_complete', 'technician', 'Technician completed site visit with measurements');
+  const version = createVersion(quotation, 'site_visit_complete', 'site_engineer', 'Site engineer completed site visit with measurements');
   quotation.versions.push(version);
   quotation.currentVersion = version.versionNumber;
 

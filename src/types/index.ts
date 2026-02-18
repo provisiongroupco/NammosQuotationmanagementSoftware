@@ -1,4 +1,4 @@
-export type Role = 'salesperson' | 'manager' | 'technician';
+export type Role = 'salesperson' | 'manager' | 'site_engineer';
 
 export type QuotationType = 'initial' | 'official';
 
@@ -83,7 +83,7 @@ export interface Quotation {
   created_by?: Role;
   floorPlanUrl?: string;
   siteVisitMeasurements?: SiteVisitMeasurement[];
-  siteVisitTechnicianNote?: string;
+  siteVisitEngineerNote?: string;
   siteVisitClaimedAt?: string;
   siteVisitCompletedAt?: string;
   floorPlanAnnotations?: FloorPlanAnnotation[];

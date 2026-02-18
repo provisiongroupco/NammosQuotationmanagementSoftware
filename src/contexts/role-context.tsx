@@ -18,7 +18,7 @@ export function RoleProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const stored = localStorage.getItem(ROLE_KEY) as Role | null;
-    if (stored === 'salesperson' || stored === 'manager' || stored === 'technician') {
+    if (stored === 'salesperson' || stored === 'manager' || stored === 'site_engineer') {
       setRoleState(stored);
     }
     setMounted(true);

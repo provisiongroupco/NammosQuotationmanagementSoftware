@@ -38,9 +38,9 @@ export function RoleSwitcher({ collapsed = false }: RoleSwitcherProps) {
             <span className="capitalize truncate">{role}</span>
             <Badge
               variant={role === 'manager' ? 'default' : 'secondary'}
-              className={`text-[10px] px-1.5 ml-auto ${role === 'technician' ? 'bg-teal-500/20 text-teal-400 border-teal-500/30' : ''}`}
+              className={`text-[10px] px-1.5 ml-auto ${role === 'site_engineer' ? 'bg-teal-500/20 text-teal-400 border-teal-500/30' : ''}`}
             >
-              {role === 'manager' ? 'MGR' : role === 'technician' ? 'TECH' : 'SALES'}
+              {role === 'manager' ? 'MGR' : role === 'site_engineer' ? 'SE' : 'SALES'}
             </Badge>
           </>
         )}
@@ -79,10 +79,10 @@ export function RoleSwitcher({ collapsed = false }: RoleSwitcherProps) {
             )}
           </span>
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => setRole('technician')}>
+        <DropdownMenuItem onClick={() => setRole('site_engineer')}>
           <span className="flex items-center gap-2">
-            Technician
-            {role === 'technician' && (
+            Site Engineer
+            {role === 'site_engineer' && (
               <Badge className="text-[10px] bg-teal-500/20 text-teal-400 border-teal-500/30">Active</Badge>
             )}
           </span>

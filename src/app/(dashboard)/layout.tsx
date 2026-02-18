@@ -21,10 +21,10 @@ import { cn } from '@/lib/utils';
 const SIDEBAR_KEY = 'nammos_sidebar_collapsed';
 
 const allNavItems = [
-  { href: '/quotations', label: 'Quotations', icon: FileText, technicianAccess: false },
-  { href: '/site-visits', label: 'Site Visits', icon: MapPin, technicianAccess: true },
-  { href: '/products', label: 'Products', icon: Package, technicianAccess: false },
-  { href: '/materials', label: 'Materials', icon: Palette, technicianAccess: false },
+  { href: '/quotations', label: 'Quotations', icon: FileText, siteEngineerAccess: false },
+  { href: '/site-visits', label: 'Site Visits', icon: MapPin, siteEngineerAccess: true },
+  { href: '/products', label: 'Products', icon: Package, siteEngineerAccess: false },
+  { href: '/materials', label: 'Materials', icon: Palette, siteEngineerAccess: false },
 ];
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -32,21 +32,21 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const router = useRouter();
   const { role } = useRole();
   const [collapsed, setCollapsed] = useState(false);
-  const isTechnician = role === 'technician';
-  const navItems = allNavItems.filter((item) => !isTechnician || item.technicianAccess);
-  const homeHref = isTechnician ? '/site-visits' : '/quotations';
+  const isSiteEngineer = role === 'site_engineer';
+  const navItems = allNavItems.filter((item) => !isSiteEngineer || item.siteEngineerAccess);
+  const homeHref = isSiteEngineer ? '/site-visits' : '/quotations';
 
   useEffect(() => {
     const stored = localStorage.getItem(SIDEBAR_KEY);
     if (stored === 'true') setCollapsed(true);
   }, []);
 
-  // Redirect technicians away from restricted pages
+  // Redirect site engineers away from restricted pages
   useEffect(() => {
-    if (isTechnician && !pathname.startsWith('/site-visits')) {
+    if (isSiteEngineer && !pathname.startsWith('/site-visits')) {
       router.replace('/site-visits');
     }
-  }, [isTechnician, pathname, router]);
+  }, [isSiteEngineer, pathname, router]);
 
   const toggle = () => {
     const next = !collapsed;

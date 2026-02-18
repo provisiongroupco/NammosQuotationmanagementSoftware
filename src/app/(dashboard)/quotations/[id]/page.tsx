@@ -201,18 +201,18 @@ export default function QuotationDetailPage() {
   const handleConductSiteVisit = () => {
     setConfirmAction({
       title: 'Conduct Site Visit',
-      description: `Schedule a site visit for ${quotation.referenceNumber}? A technician will be notified to conduct the visit and take measurements.`,
+      description: `Schedule a site visit for ${quotation.referenceNumber}? A site engineer will be notified to conduct the visit and take measurements.`,
       action: () => {
         updateQuotationStatus(quotation.id, 'pending_site_visit', role, 'Scheduled site visit before official quotation');
         addNotification(
           'Site Visit Required',
           `${quotation.referenceNumber} for ${quotation.clientName} requires a site visit`,
-          'technician',
+          'site_engineer',
           quotation.id,
           quotation.referenceNumber
         );
         refresh();
-        toast.success('Site visit scheduled — technician notified');
+        toast.success('Site visit scheduled — site engineer notified');
       },
     });
   };
@@ -488,14 +488,14 @@ export default function QuotationDetailPage() {
             </CardContent>
           </Card>
 
-          {/* Technician Notes (shown when notes exist from site visit) */}
-          {quotation.siteVisitTechnicianNote && (
+          {/* Site Engineer Notes (shown when notes exist from site visit) */}
+          {quotation.siteVisitEngineerNote && (
             <Card>
               <CardHeader>
-                <CardTitle className="text-base">Technician Notes</CardTitle>
+                <CardTitle className="text-base">Site Engineer Notes</CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-sm">{quotation.siteVisitTechnicianNote}</p>
+                <p className="text-sm">{quotation.siteVisitEngineerNote}</p>
               </CardContent>
             </Card>
           )}

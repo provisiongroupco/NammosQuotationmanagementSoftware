@@ -108,7 +108,7 @@ export function seedDemoData() {
         { id: uuidv4(), productId: 'p4', productName: 'Guest Chair', category: 'Chairs', quantity: 8, unitPrice: 4500, materialId: 'm3', materialName: 'Velvet - Royal Blue' },
       ],
       totalAmount: 64000,
-      siteVisitTechnicianNote: 'Marble flooring in lobby. Reception area has built-in cabinetry on east wall.',
+      siteVisitEngineerNote: 'Marble flooring in lobby. Reception area has built-in cabinetry on east wall.',
       siteVisitClaimedAt: day(5),
       siteVisitCompletedAt: day(4),
       versions: [{
@@ -162,7 +162,7 @@ export function seedDemoData() {
         },
         {
           id: uuidv4(), versionNumber: 6, createdAt: day(0), status: 'site_visit_in_progress',
-          changedBy: 'technician', changeDescription: 'Technician claimed site visit',
+          changedBy: 'site_engineer', changeDescription: 'Site engineer claimed site visit',
           snapshot: { items: [], totalAmount: 279000, status: 'site_visit_in_progress' },
         },
       ],

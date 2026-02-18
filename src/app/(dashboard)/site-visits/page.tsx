@@ -212,7 +212,7 @@ export default function SiteVisitsPage() {
                     </TableCell>
                     <TableCell className="text-right">
                       <div className="flex items-center justify-end gap-2">
-                        {role === 'technician' && q.status === 'pending_site_visit' && (
+                        {role === 'site_engineer' && q.status === 'pending_site_visit' && (
                           <Button
                             size="sm"
                             onClick={() => handleClaim(q.id)}
@@ -222,7 +222,7 @@ export default function SiteVisitsPage() {
                             Claim
                           </Button>
                         )}
-                        {role === 'technician' && q.status === 'site_visit_in_progress' && (
+                        {role === 'site_engineer' && q.status === 'site_visit_in_progress' && (
                           <Link href={`/site-visits/${q.id}`}>
                             <Button size="sm" variant="outline" className="gap-1">
                               <MapPin className="size-3.5" />
@@ -230,7 +230,7 @@ export default function SiteVisitsPage() {
                             </Button>
                           </Link>
                         )}
-                        {(q.status === 'site_visit_complete' || role !== 'technician') && (
+                        {(q.status === 'site_visit_complete' || role !== 'site_engineer') && (
                           <Link href={`/site-visits/${q.id}`}>
                             <Button size="sm" variant="ghost" className="gap-1">
                               <Eye className="size-3.5" />
@@ -238,7 +238,7 @@ export default function SiteVisitsPage() {
                             </Button>
                           </Link>
                         )}
-                        {role === 'technician' && q.status === 'pending_site_visit' && (
+                        {role === 'site_engineer' && q.status === 'pending_site_visit' && (
                           <Link href={`/site-visits/${q.id}`}>
                             <Button size="sm" variant="ghost" className="gap-1">
                               <Eye className="size-3.5" />

@@ -115,7 +115,7 @@ export default function OfficialQuotationPage() {
       parentQuotation.id,
       floorPlanUrl || undefined,
       parentQuotation.siteVisitMeasurements,
-      parentQuotation.siteVisitTechnicianNote,
+      parentQuotation.siteVisitEngineerNote,
       parentQuotation.siteVisitClaimedAt,
       parentQuotation.siteVisitCompletedAt,
       parentQuotation.floorPlanAnnotations
@@ -143,17 +143,17 @@ export default function OfficialQuotationPage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Material Selection - 2 columns */}
         <div className="lg:col-span-2 space-y-4">
-          {/* Technician Notes (if parent had site visit) */}
-          {parentQuotation.siteVisitTechnicianNote && (
+          {/* Site Engineer Notes (if parent had site visit) */}
+          {parentQuotation.siteVisitEngineerNote && (
             <Card>
               <CardHeader>
                 <CardTitle className="text-base flex items-center gap-2">
-                  Technician Notes
+                  Site Engineer Notes
                   <Badge variant="secondary" className="text-xs ml-auto">From Site Visit</Badge>
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-sm">{parentQuotation.siteVisitTechnicianNote}</p>
+                <p className="text-sm">{parentQuotation.siteVisitEngineerNote}</p>
               </CardContent>
             </Card>
           )}

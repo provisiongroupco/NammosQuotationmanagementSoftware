@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useRef, useCallback, useEffect } from 'react';
-import { FloorPlanAnnotation, FloorPlanPoint } from '@/types';
+import { FloorPlanAnnotation, FloorPlanPoint, MeasurementUnit } from '@/types';
 import { v4 as uuidv4 } from 'uuid';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -60,7 +60,18 @@ export function FloorPlanAnnotator({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [activeColor, setActiveColor] = useState(DEFAULT_COLOR);
   const [activeThickness, setActiveThickness] = useState(DEFAULT_THICKNESS);
+  const [unit, setUnit] = useState<MeasurementUnit>('cm');
   const containerRef = useRef<HTMLDivElement>(null);
+
+  const formatLength = (ann: FloorPlanAnnotation) => {
+    const stored = ann.measurement;
+    const storedUnit = ann.unit || 'm';
+    if (storedUnit === unit) {
+      return unit === 'cm' ? `${stored.toFixed(0)}cm` : `${stored.toFixed(2)}m`;
+    }
+    if (unit === 'cm') return `${(stored * 100).toFixed(0)}cm`;
+    return `${(stored / 100).toFixed(2)}m`;
+  };
 
   // Sync when re-opened with new initial annotations
   useEffect(() => {
@@ -113,14 +124,15 @@ export function FloorPlanAnnotator({
 
   const confirmLength = useCallback(() => {
     if (!pendingLine) return;
-    const length = parseFloat(lengthInput);
-    if (!length || length <= 0) return;
+    const inputValue = parseFloat(lengthInput);
+    if (!inputValue || inputValue <= 0) return;
 
     const annotation: FloorPlanAnnotation = {
       id: uuidv4(),
       start: pendingLine.start,
       end: pendingLine.end,
-      lengthMeters: length,
+      measurement: inputValue,
+      unit,
       color: activeColor,
       thickness: activeThickness,
     };
@@ -128,7 +140,7 @@ export function FloorPlanAnnotator({
     setAnnotations((prev) => [...prev, annotation]);
     setPendingLine(null);
     setLengthInput('');
-  }, [pendingLine, lengthInput, activeColor, activeThickness]);
+  }, [pendingLine, lengthInput, activeColor, activeThickness, unit]);
 
   const cancelDraw = useCallback(() => {
     setDrawStart(null);
@@ -273,6 +285,30 @@ export function FloorPlanAnnotator({
                 ))}
               </div>
               <div className="w-px h-6 bg-border mx-1" />
+              {/* Unit toggle */}
+              <div className="flex items-center rounded-md border border-border overflow-hidden">
+                <button
+                  onClick={() => setUnit('cm')}
+                  className={`px-2 py-1 text-xs font-medium transition-colors ${
+                    unit === 'cm'
+                      ? 'bg-primary text-primary-foreground'
+                      : 'hover:bg-secondary'
+                  }`}
+                >
+                  cm
+                </button>
+                <button
+                  onClick={() => setUnit('m')}
+                  className={`px-2 py-1 text-xs font-medium transition-colors ${
+                    unit === 'm'
+                      ? 'bg-primary text-primary-foreground'
+                      : 'hover:bg-secondary'
+                  }`}
+                >
+                  m
+                </button>
+              </div>
+              <div className="w-px h-6 bg-border mx-1" />
               <Button
                 size="sm"
                 variant="outline"
@@ -319,9 +355,33 @@ export function FloorPlanAnnotator({
         <div className="border-b bg-background/95 backdrop-blur-sm shrink-0">
           <div className="flex items-center justify-between px-4 py-3">
             <p className="text-sm font-medium">Floor Plan Annotations</p>
-            <Button size="sm" variant="ghost" onClick={onClose}>
-              <X className="size-4" />
-            </Button>
+            <div className="flex items-center gap-2">
+              <div className="flex items-center rounded-md border border-border overflow-hidden">
+                <button
+                  onClick={() => setUnit('cm')}
+                  className={`px-2 py-1 text-xs font-medium transition-colors ${
+                    unit === 'cm'
+                      ? 'bg-primary text-primary-foreground'
+                      : 'hover:bg-secondary'
+                  }`}
+                >
+                  cm
+                </button>
+                <button
+                  onClick={() => setUnit('m')}
+                  className={`px-2 py-1 text-xs font-medium transition-colors ${
+                    unit === 'm'
+                      ? 'bg-primary text-primary-foreground'
+                      : 'hover:bg-secondary'
+                  }`}
+                >
+                  m
+                </button>
+              </div>
+              <Button size="sm" variant="ghost" onClick={onClose}>
+                <X className="size-4" />
+              </Button>
+            </div>
           </div>
         </div>
       )}
@@ -405,7 +465,7 @@ export function FloorPlanAnnotator({
                       fontSize="2"
                       fontWeight="600"
                     >
-                      {ann.lengthMeters.toFixed(2)}m
+                      {formatLength(ann)}
                     </text>
                   </g>
                   {/* Delete button on click (select mode only) */}
@@ -510,7 +570,7 @@ export function FloorPlanAnnotator({
                   if (e.key === 'Enter') confirmLength();
                   if (e.key === 'Escape') cancelDraw();
                 }}
-                placeholder="meters"
+                placeholder={unit === 'cm' ? 'cm' : 'meters'}
                 className="w-24 h-8 text-sm"
                 autoFocus
               />

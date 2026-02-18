@@ -20,11 +20,14 @@ export interface FloorPlanPoint {
   y: number;
 }
 
+export type MeasurementUnit = 'm' | 'cm';
+
 export interface FloorPlanAnnotation {
   id: string;
   start: FloorPlanPoint;
   end: FloorPlanPoint;
-  lengthMeters: number;
+  measurement: number;
+  unit: MeasurementUnit;
   color?: string;
   thickness?: number;
 }

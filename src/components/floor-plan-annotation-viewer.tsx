@@ -1,6 +1,6 @@
 'use client';
 
-import { FloorPlanAnnotation, FloorPlanPoint } from '@/types';
+import { FloorPlanAnnotation, FloorPlanPoint, MeasurementUnit } from '@/types';
 
 const DEFAULT_COLOR = '#C4A962';
 const DEFAULT_THICKNESS = 1;
@@ -9,9 +9,20 @@ interface Props {
   imageUrl: string;
   annotations: FloorPlanAnnotation[];
   className?: string;
+  displayUnit?: MeasurementUnit;
 }
 
-export function FloorPlanAnnotationViewer({ imageUrl, annotations, className = '' }: Props) {
+export function FloorPlanAnnotationViewer({ imageUrl, annotations, className = '', displayUnit }: Props) {
+  const formatLength = (ann: FloorPlanAnnotation) => {
+    const target = displayUnit || ann.unit || 'm';
+    const storedUnit = ann.unit || 'm';
+    let value = ann.measurement;
+    // Convert if display unit differs from stored unit
+    if (storedUnit !== target) {
+      value = storedUnit === 'm' ? value * 100 : value / 100;
+    }
+    return target === 'cm' ? `${value.toFixed(0)}cm` : `${value.toFixed(2)}m`;
+  };
   const midpoint = (a: FloorPlanPoint, b: FloorPlanPoint) => ({
     x: (a.x + b.x) / 2,
     y: (a.y + b.y) / 2,
@@ -95,7 +106,7 @@ export function FloorPlanAnnotationViewer({ imageUrl, annotations, className = '
                     fontSize="2.5"
                     fontWeight="600"
                   >
-                    {ann.lengthMeters.toFixed(2)}m
+                    {formatLength(ann)}
                   </text>
                 </g>
               </g>

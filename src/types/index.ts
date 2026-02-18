@@ -79,6 +79,8 @@ export interface Quotation {
   createdAt: string;
   updatedAt: string;
   notes?: string;
+  createdBy?: Role;
+  created_by?: Role;
   floorPlanUrl?: string;
   siteVisitMeasurements?: SiteVisitMeasurement[];
   siteVisitTechnicianNote?: string;

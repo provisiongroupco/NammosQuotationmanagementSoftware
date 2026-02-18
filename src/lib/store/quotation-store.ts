@@ -65,6 +65,7 @@ export function createQuotation(
 ): Quotation {
   const id = uuidv4();
   const referenceNumber = generateReferenceNumber(type);
+  const creator: Role = 'salesperson';
   const status: QuotationStatus = type === 'initial' ? 'pending_pricing' : 'material_selection';
   const totalAmount = calculateTotal(items);
   const now = new Date().toISOString();
@@ -84,6 +85,7 @@ export function createQuotation(
     createdAt: now,
     updatedAt: now,
     notes,
+    createdBy: creator,
     floorPlanUrl,
     siteVisitMeasurements,
     siteVisitTechnicianNote,
@@ -93,7 +95,7 @@ export function createQuotation(
   };
 
   // Create initial version
-  const version = createVersion(quotation, status, 'salesperson', `Created ${type} quotation`);
+  const version = createVersion(quotation, status, creator, `Created ${type} quotation`);
   quotation.versions.push(version);
   quotation.currentVersion = 1;
 
@@ -324,6 +326,7 @@ export function createRevision(
     createdAt: now,
     updatedAt: now,
     notes,
+    createdBy: 'salesperson',
     floorPlanUrl: floorPlanUrl || parent.floorPlanUrl,
     revisionNumber,
   };

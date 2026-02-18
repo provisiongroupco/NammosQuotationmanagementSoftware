@@ -121,6 +121,12 @@ export default function QuotationsPage() {
     toast.success('Demo data has been reset');
   };
 
+  const getCreatedByLabel = (quotation: Quotation) => {
+    const creator = quotation.createdBy ?? quotation.created_by ?? quotation.versions[0]?.changedBy;
+    if (!creator) return '—';
+    return creator.charAt(0).toUpperCase() + creator.slice(1);
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -256,6 +262,7 @@ export default function QuotationsPage() {
               <TableRow>
                 <TableHead>Reference</TableHead>
                 <TableHead>Client</TableHead>
+                <TableHead>Created By</TableHead>
                 <TableHead>Type</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead className="text-right">Items</TableHead>
@@ -267,7 +274,7 @@ export default function QuotationsPage() {
             <TableBody>
               {filtered.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={8} className="text-center py-8 text-muted-foreground">
+                  <TableCell colSpan={9} className="text-center py-8 text-muted-foreground">
                     No quotations found
                   </TableCell>
                 </TableRow>
@@ -285,6 +292,9 @@ export default function QuotationsPage() {
                       )}
                     </TableCell>
                     <TableCell>{q.clientName}</TableCell>
+                    <TableCell className="text-sm capitalize">
+                      {getCreatedByLabel(q)}
+                    </TableCell>
                     <TableCell>
                       <Badge variant={q.type === 'initial' ? 'secondary' : 'default'} className="text-xs">
                         {q.type === 'initial' ? 'Initial' : 'Official'}

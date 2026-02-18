@@ -6,7 +6,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { formatCurrency } from '@/lib/store/quotation-store';
 import type { Product } from '@/types';
 
 interface ProductCatalogModalProps {
@@ -170,16 +169,11 @@ export default function ProductCatalogModal({
                     <div className="p-3 space-y-1">
                       <p className="font-medium text-sm truncate">{product.name}</p>
                       <p className="text-xs text-muted-foreground line-clamp-1">{product.description}</p>
-                      <div className="flex items-center justify-between pt-1">
-                        <span className="text-sm font-semibold text-primary">
-                          {formatCurrency(product.basePrice)}
-                        </span>
-                        {product.dimensions && (
-                          <span className="text-[10px] text-muted-foreground">
-                            {product.dimensions} cm
-                          </span>
-                        )}
-                      </div>
+                      {product.dimensions && (
+                        <p className="text-[10px] text-muted-foreground">
+                          {product.dimensions} cm
+                        </p>
+                      )}
                       {product.cbm !== undefined && product.cbm > 0 && (
                         <p className="text-[10px] text-muted-foreground">{product.cbm} CBM</p>
                       )}

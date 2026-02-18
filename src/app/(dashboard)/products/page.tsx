@@ -17,7 +17,6 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { getProducts, deleteProduct } from '@/lib/store/product-store';
-import { formatCurrency } from '@/lib/store/quotation-store';
 import AddProductDialog from '@/components/add-product-dialog';
 import type { Product } from '@/types';
 
@@ -145,16 +144,11 @@ export default function ProductsPage() {
                   </div>
                   <Badge variant="secondary" className="shrink-0">{product.category}</Badge>
                 </div>
-                <div className="mt-4 flex items-center justify-between">
-                  <span className="text-lg font-semibold text-primary">
-                    {formatCurrency(product.basePrice)}
-                  </span>
-                  {product.cbm !== undefined && product.cbm > 0 && (
-                    <span className="text-sm text-muted-foreground">
-                      {product.cbm} CBM
-                    </span>
-                  )}
-                </div>
+                {product.cbm !== undefined && product.cbm > 0 && (
+                  <div className="mt-4 text-sm text-muted-foreground">
+                    {product.cbm} CBM
+                  </div>
+                )}
               </CardContent>
             </Card>
           ))}

@@ -127,6 +127,14 @@ export default function QuotationsPage() {
     return creator.charAt(0).toUpperCase() + creator.slice(1);
   };
 
+  const formatCreatedDate = (createdAt: string) => {
+    return new Date(createdAt).toLocaleDateString('en-GB', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    });
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -262,19 +270,18 @@ export default function QuotationsPage() {
               <TableRow>
                 <TableHead>Reference</TableHead>
                 <TableHead>Client</TableHead>
-                <TableHead>Created By</TableHead>
+                <TableHead>Created</TableHead>
                 <TableHead>Type</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead className="text-right">Items</TableHead>
                 <TableHead className="text-right">Total</TableHead>
-                <TableHead>Date</TableHead>
                 <TableHead className="w-[50px]"></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {filtered.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={9} className="text-center py-8 text-muted-foreground">
+                  <TableCell colSpan={8} className="text-center py-8 text-muted-foreground">
                     No quotations found
                   </TableCell>
                 </TableRow>
@@ -292,8 +299,13 @@ export default function QuotationsPage() {
                       )}
                     </TableCell>
                     <TableCell>{q.clientName}</TableCell>
-                    <TableCell className="text-sm capitalize">
-                      {getCreatedByLabel(q)}
+                    <TableCell>
+                      <div className="space-y-0.5">
+                        <div className="text-sm capitalize">{getCreatedByLabel(q)}</div>
+                        <div className="text-xs text-muted-foreground">
+                          {formatCreatedDate(q.createdAt)}
+                        </div>
+                      </div>
                     </TableCell>
                     <TableCell>
                       <Badge variant={q.type === 'initial' ? 'secondary' : 'default'} className="text-xs">
@@ -306,13 +318,6 @@ export default function QuotationsPage() {
                     <TableCell className="text-right">{q.items.length}</TableCell>
                     <TableCell className="text-right font-medium">
                       {q.totalAmount > 0 ? formatCurrency(q.totalAmount) : '—'}
-                    </TableCell>
-                    <TableCell className="text-muted-foreground text-sm">
-                      {new Date(q.createdAt).toLocaleDateString('en-GB', {
-                        day: 'numeric',
-                        month: 'short',
-                        year: 'numeric',
-                      })}
                     </TableCell>
                     <TableCell>
                       <DropdownMenu>

@@ -58,6 +58,13 @@ export default function NewQuotationPage() {
     setItems(items.map((item) => (item.id === id ? { ...item, quantity: Math.max(1, quantity) } : item)));
   };
 
+  const updateUnitPrice = (id: string, value: string) => {
+    const trimmed = value.trim();
+    const parsed = trimmed === '' ? Number.NaN : parseFloat(trimmed);
+    const nextPrice = Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+    setItems(items.map((item) => (item.id === id ? { ...item, unitPrice: nextPrice } : item)));
+  };
+
   const removeItem = (id: string) => {
     setItems(items.filter((item) => item.id !== id));
   };
@@ -196,18 +203,19 @@ export default function NewQuotationPage() {
                               <div>
                                 <p className="font-medium text-sm">{item.productName}</p>
                                 <p className="text-xs text-muted-foreground">{item.category}</p>
-                                {product?.basePrice && (
-                                  <p className="text-xs text-primary font-medium mt-0.5">
-                                    {formatCurrency(product.basePrice)} base
-                                  </p>
-                                )}
                               </div>
-                              <Badge variant="outline" className="text-xs text-warning border-warning/30 shrink-0">
-                                Pending
-                              </Badge>
+                              {item.unitPrice !== null ? (
+                                <Badge variant="outline" className="text-xs text-primary border-primary/30 shrink-0">
+                                  Entered
+                                </Badge>
+                              ) : (
+                                <Badge variant="outline" className="text-xs text-warning border-warning/30 shrink-0">
+                                  Pending
+                                </Badge>
+                              )}
                             </div>
                             {/* Quantity controls */}
-                            <div className="flex items-center gap-2 mt-2">
+                            <div className="flex items-center gap-2 mt-2 flex-wrap">
                               <span className="text-xs text-muted-foreground">Qty:</span>
                               <Button
                                 variant="outline"
@@ -233,6 +241,16 @@ export default function NewQuotationPage() {
                               >
                                 <Plus className="size-3" />
                               </Button>
+                              <span className="text-xs text-muted-foreground ml-2">Unit Price:</span>
+                              <Input
+                                type="number"
+                                min={0}
+                                step="0.01"
+                                value={item.unitPrice ?? ''}
+                                onChange={(e) => updateUnitPrice(item.id, e.target.value)}
+                                className="w-28 h-7 text-right text-sm"
+                                placeholder="Optional"
+                              />
                               <div className="flex-1" />
                               <Button
                                 variant="ghost"
@@ -360,6 +378,10 @@ export default function NewQuotationPage() {
                       <span>{items.reduce((sum, i) => sum + i.quantity, 0)}</span>
                     </div>
                     <div className="flex justify-between text-sm">
+                      <span className="text-muted-foreground">Priced Items</span>
+                      <span>{items.filter((item) => item.unitPrice !== null).length}/{items.length}</span>
+                    </div>
+                    <div className="flex justify-between text-sm">
                       <span className="text-muted-foreground">Floor Plan</span>
                       <span className={floorPlanUrl ? 'text-teal-400' : 'text-muted-foreground'}>
                         {floorPlanUrl ? 'Uploaded' : 'None'}
@@ -369,9 +391,17 @@ export default function NewQuotationPage() {
                   <Separator />
                   <div className="flex justify-between text-sm font-medium">
                     <span>Pricing</span>
-                    <Badge variant="outline" className="text-warning border-warning/30">
-                      Pending Manager Review
-                    </Badge>
+                    {items.some((item) => item.unitPrice !== null) ? (
+                      <span className="text-primary">
+                        {formatCurrency(
+                          items.reduce((sum, item) => sum + item.quantity * (item.unitPrice ?? 0), 0)
+                        )}
+                      </span>
+                    ) : (
+                      <Badge variant="outline" className="text-warning border-warning/30">
+                        Pending Manager Review
+                      </Badge>
+                    )}
                   </div>
                   <Separator />
                   <Button className="w-full" onClick={handleSubmit} disabled={!clientName.trim() || items.length === 0}>

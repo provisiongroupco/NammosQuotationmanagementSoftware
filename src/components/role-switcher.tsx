@@ -35,7 +35,7 @@ export function RoleSwitcher({ collapsed = false }: RoleSwitcherProps) {
         <UserCircle className="size-5 shrink-0" />
         {!collapsed && (
           <>
-            <span className="capitalize truncate">{role}</span>
+            <span className="capitalize truncate">{role.replace('_', ' ')}</span>
             <Badge
               variant={role === 'manager' ? 'default' : 'secondary'}
               className={`text-[10px] px-1.5 ml-auto ${role === 'site_engineer' ? 'bg-teal-500/20 text-teal-400 border-teal-500/30' : ''}`}
@@ -54,7 +54,7 @@ export function RoleSwitcher({ collapsed = false }: RoleSwitcherProps) {
         <Tooltip>
           <TooltipTrigger asChild>{trigger}</TooltipTrigger>
           <TooltipContent side="right">
-            Switch Role ({role})
+            Switch Role ({role.replace('_', ' ')})
           </TooltipContent>
         </Tooltip>
       ) : (
@@ -63,19 +63,19 @@ export function RoleSwitcher({ collapsed = false }: RoleSwitcherProps) {
       <DropdownMenuContent align={collapsed ? 'center' : 'end'} side={collapsed ? 'right' : 'top'}>
         <DropdownMenuLabel>Switch Role</DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={() => setRole('salesperson')}>
-          <span className="flex items-center gap-2">
-            Salesperson
-            {role === 'salesperson' && (
-              <Badge variant="secondary" className="text-[10px]">Active</Badge>
-            )}
-          </span>
-        </DropdownMenuItem>
         <DropdownMenuItem onClick={() => setRole('manager')}>
           <span className="flex items-center gap-2">
             Manager
             {role === 'manager' && (
               <Badge variant="default" className="text-[10px]">Active</Badge>
+            )}
+          </span>
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => setRole('salesperson')}>
+          <span className="flex items-center gap-2">
+            Sales Person
+            {role === 'salesperson' && (
+              <Badge variant="secondary" className="text-[10px]">Active</Badge>
             )}
           </span>
         </DropdownMenuItem>

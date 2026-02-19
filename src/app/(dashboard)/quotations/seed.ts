@@ -127,6 +127,7 @@ export function seedDemoData() {
       status: 'site_visit_in_progress',
       clientName: 'DIFC Towers',
       clientEmail: 'fitout@difc.ae',
+      floorPlanUrl: 'https://www.smartdraw.com/floor-plan/img/floor-plan-creator-example.webp',
       items: [
         { id: uuidv4(), productId: 'p1', productName: 'Executive Desk', category: 'Desks', quantity: 10, unitPrice: 15000 },
         { id: uuidv4(), productId: 'p3', productName: 'Manager Chair', category: 'Chairs', quantity: 10, unitPrice: 6500 },

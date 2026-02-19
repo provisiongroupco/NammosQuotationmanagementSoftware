@@ -32,6 +32,32 @@ export interface FloorPlanAnnotation {
   thickness?: number;
 }
 
+// ─── Freehand / Canvas Types ────────────────────────────────
+
+export type CanvasMode = 'image_annotation' | 'blank_canvas' | 'image_and_canvas';
+
+export interface FreehandPoint {
+  x: number;
+  y: number;
+  pressure?: number; // 0.0–1.0 from stylus
+}
+
+export interface FreehandStroke {
+  id: string;
+  points: FreehandPoint[];
+  color?: string;
+  thickness?: number;
+}
+
+export interface ImageTransform {
+  x: number;      // position (percentage of canvas)
+  y: number;
+  width: number;  // size (percentage of canvas)
+  height: number;
+}
+
+// ─── Site Visit Measurement ─────────────────────────────────
+
 export interface SiteVisitMeasurement {
   id: string;
   areaName: string;
@@ -90,6 +116,9 @@ export interface Quotation {
   siteVisitClaimedAt?: string;
   siteVisitCompletedAt?: string;
   floorPlanAnnotations?: FloorPlanAnnotation[];
+  freehandStrokes?: FreehandStroke[];
+  canvasMode?: CanvasMode;
+  imageTransform?: ImageTransform;
   siteImageIds?: string[];
   revisionNumber?: number;  // 1 = R1, 2 = R2, etc.
 }

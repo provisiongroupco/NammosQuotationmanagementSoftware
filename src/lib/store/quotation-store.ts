@@ -1,4 +1,4 @@
-import { Quotation, QuotationItem, QuotationStatus, QuotationType, Role, Version, SiteVisitMeasurement, FloorPlanAnnotation } from '@/types';
+import { Quotation, QuotationItem, QuotationStatus, QuotationType, Role, Version, SiteVisitMeasurement, FloorPlanAnnotation, FreehandStroke, CanvasMode, ImageTransform } from '@/types';
 import { v4 as uuidv4 } from 'uuid';
 import { generateReferenceNumber } from './reference-number';
 import { addNotification } from './notification-store';
@@ -243,6 +243,28 @@ export function saveFloorPlanAnnotations(
 
   const quotation = quotations[idx];
   quotation.floorPlanAnnotations = annotations;
+  quotation.updatedAt = new Date().toISOString();
+
+  saveQuotations(quotations);
+  return quotation;
+}
+
+export function saveCanvasData(
+  id: string,
+  annotations: FloorPlanAnnotation[],
+  freehandStrokes: FreehandStroke[],
+  canvasMode?: CanvasMode,
+  imageTransform?: ImageTransform
+): Quotation | undefined {
+  const quotations = getQuotations();
+  const idx = quotations.findIndex((q) => q.id === id);
+  if (idx === -1) return undefined;
+
+  const quotation = quotations[idx];
+  quotation.floorPlanAnnotations = annotations;
+  quotation.freehandStrokes = freehandStrokes;
+  quotation.canvasMode = canvasMode;
+  quotation.imageTransform = imageTransform;
   quotation.updatedAt = new Date().toISOString();
 
   saveQuotations(quotations);

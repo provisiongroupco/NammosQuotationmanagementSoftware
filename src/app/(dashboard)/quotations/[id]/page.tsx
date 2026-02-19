@@ -283,7 +283,7 @@ export default function QuotationDetailPage() {
                 )}
                 {canApproveReject && (
                   <>
-                    <Button onClick={handleClientApproved} className="gap-2 bg-green-600 hover:bg-green-700">
+                    <Button onClick={handleClientApproved} className="gap-2 bg-green-600 hover:bg-green-700 text-white">
                       <CheckCircle className="size-4" />
                       Client Approved
                     </Button>
@@ -308,7 +308,7 @@ export default function QuotationDetailPage() {
                   </Button>
                 )}
                 {canConductSiteVisit && (
-                  <Button onClick={handleConductSiteVisit} className="gap-2 bg-teal-600 hover:bg-teal-700">
+                  <Button onClick={handleConductSiteVisit} className="gap-2 bg-teal-600 hover:bg-teal-700 text-white">
                     <MapPin className="size-4" />
                     Conduct Site Visit
                   </Button>

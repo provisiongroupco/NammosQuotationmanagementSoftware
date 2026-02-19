@@ -8,12 +8,12 @@ import {
   getQuotationById,
   completeSiteVisit,
   claimSiteVisit,
-  saveFloorPlanAnnotations,
+  saveCanvasData,
   saveSiteImageIds,
   formatCurrency,
 } from '@/lib/store/quotation-store';
 import { saveImage, deleteImage, getImageUrls } from '@/lib/store/image-store';
-import { Quotation, FloorPlanAnnotation } from '@/types';
+import { Quotation, FloorPlanAnnotation, FreehandStroke, CanvasMode, ImageTransform } from '@/types';
 import { FloorPlanAnnotator } from '@/components/floor-plan-annotator';
 import { FloorPlanAnnotationViewer } from '@/components/floor-plan-annotation-viewer';
 import { StatusBadge } from '@/components/status-badge';
@@ -39,11 +39,13 @@ import {
   ClipboardCheck,
   CheckCircle,
   PenLine,
+  Pencil,
   Camera,
   Plus,
   Trash2,
   X,
   Loader2,
+  Layers,
 } from 'lucide-react';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -55,7 +57,11 @@ export default function SiteVisitDetailPage() {
   const [engineerNote, setEngineerNote] = useState('');
   const [showComplete, setShowComplete] = useState(false);
   const [annotatorOpen, setAnnotatorOpen] = useState(false);
+  const [showModeChoice, setShowModeChoice] = useState(false);
   const [annotations, setAnnotations] = useState<FloorPlanAnnotation[]>([]);
+  const [freehandStrokes, setFreehandStrokes] = useState<FreehandStroke[]>([]);
+  const [canvasMode, setCanvasMode] = useState<CanvasMode>('image_annotation');
+  const [imageTransform, setImageTransform] = useState<ImageTransform | undefined>();
   const [siteImageIds, setSiteImageIds] = useState<string[]>([]);
   const [siteImageUrls, setSiteImageUrls] = useState<Record<string, string>>({});
   const [uploadingImages, setUploadingImages] = useState(false);
@@ -71,6 +77,15 @@ export default function SiteVisitDetailPage() {
       }
       if (q.floorPlanAnnotations) {
         setAnnotations(q.floorPlanAnnotations);
+      }
+      if (q.freehandStrokes) {
+        setFreehandStrokes(q.freehandStrokes);
+      }
+      if (q.canvasMode) {
+        setCanvasMode(q.canvasMode);
+      }
+      if (q.imageTransform) {
+        setImageTransform(q.imageTransform);
       }
       if (q.siteImageIds) {
         setSiteImageIds(q.siteImageIds);
@@ -153,6 +168,26 @@ export default function SiteVisitDetailPage() {
   const canEdit = isSiteEngineer && isInProgress;
   const canClaim = isSiteEngineer && isPending;
 
+  const openAnnotator = (mode?: CanvasMode) => {
+    if (mode) {
+      setCanvasMode(mode);
+    } else if (!quotation.floorPlanUrl) {
+      setCanvasMode('blank_canvas');
+    }
+    setAnnotatorOpen(true);
+    setShowModeChoice(false);
+  };
+
+  const handleAnnotateClick = () => {
+    if (quotation.floorPlanUrl) {
+      // Has an image — let user choose mode
+      setShowModeChoice(true);
+    } else {
+      // No image — go straight to blank canvas
+      openAnnotator('blank_canvas');
+    }
+  };
+
   const handleClaim = () => {
     const result = claimSiteVisit(quotation.id);
     if (result) {
@@ -203,7 +238,7 @@ export default function SiteVisitDetailPage() {
           {canEdit && (
             <Button
               onClick={() => setShowComplete(true)}
-              className="gap-2 bg-emerald-600 hover:bg-emerald-700"
+              className="gap-2 bg-emerald-600 hover:bg-emerald-700 text-white"
             >
               <CheckCircle className="size-4" />
               Complete Site Visit
@@ -223,45 +258,49 @@ export default function SiteVisitDetailPage() {
                   <ImageIcon className="size-5 text-teal-400" />
                   Floor Plan
                 </CardTitle>
-                {quotation.floorPlanUrl && (
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => setAnnotatorOpen(true)}
-                    className="gap-1.5"
-                  >
-                    <PenLine className="size-3.5" />
-                    {canEdit ? 'Annotate Floor Plan' : 'View Annotations'}
-                  </Button>
-                )}
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={handleAnnotateClick}
+                  className="gap-1.5"
+                >
+                  <PenLine className="size-3.5" />
+                  {canEdit
+                    ? (quotation.floorPlanUrl ? 'Annotate' : 'Sketch from Scratch')
+                    : 'View Annotations'}
+                </Button>
               </div>
             </CardHeader>
             <CardContent>
-              {quotation.floorPlanUrl ? (
+              {quotation.floorPlanUrl || annotations.length > 0 || freehandStrokes.length > 0 ? (
                 <div
                   className="rounded-lg border overflow-hidden cursor-pointer hover:ring-2 hover:ring-primary/40 transition-shadow"
-                  onClick={() => setAnnotatorOpen(true)}
+                  onClick={handleAnnotateClick}
                 >
-                  {annotations.length > 0 ? (
+                  {annotations.length > 0 || freehandStrokes.length > 0 ? (
                     <FloorPlanAnnotationViewer
                       imageUrl={quotation.floorPlanUrl}
                       annotations={annotations}
+                      freehandStrokes={freehandStrokes}
+                      imageTransform={imageTransform}
                       className="w-full bg-secondary/30"
                     />
                   ) : (
                     /* eslint-disable-next-line @next/next/no-img-element */
                     <img
-                      src={quotation.floorPlanUrl}
+                      src={quotation.floorPlanUrl!}
                       alt="Floor plan"
                       className="w-full max-h-80 object-contain bg-secondary/30"
                     />
                   )}
-                  {annotations.length > 0 && (
+                  {(annotations.length > 0 || freehandStrokes.length > 0) && (
                     <p className="text-xs text-center text-primary py-2">
-                      {annotations.length} annotation{annotations.length !== 1 ? 's' : ''} — Click to {canEdit ? 'edit' : 'view'}
+                      {annotations.length} measurement{annotations.length !== 1 ? 's' : ''}
+                      {freehandStrokes.length > 0 && `, ${freehandStrokes.length} sketch${freehandStrokes.length !== 1 ? 'es' : ''}`}
+                       — Click to {canEdit ? 'edit' : 'view'}
                     </p>
                   )}
-                  {annotations.length === 0 && (
+                  {annotations.length === 0 && freehandStrokes.length === 0 && (
                     <p className="text-xs text-center text-muted-foreground py-2">
                       Click to {canEdit ? 'annotate' : 'enlarge'}
                     </p>
@@ -271,6 +310,17 @@ export default function SiteVisitDetailPage() {
                 <div className="flex flex-col items-center justify-center py-12 text-muted-foreground">
                   <ImageIcon className="size-10 mb-2 opacity-40" />
                   <p className="text-sm">No floor plan uploaded</p>
+                  {canEdit && (
+                    <Button
+                      variant="link"
+                      size="sm"
+                      className="mt-1 gap-1"
+                      onClick={() => openAnnotator('blank_canvas')}
+                    >
+                      <Pencil className="size-3" />
+                      Sketch from scratch
+                    </Button>
+                  )}
                 </div>
               )}
             </CardContent>
@@ -429,7 +479,7 @@ export default function SiteVisitDetailPage() {
                   </div>
                   <div className="flex justify-between text-sm">
                     <span className="text-muted-foreground">Annotations</span>
-                    <span>{annotations.length}</span>
+                    <span>{annotations.length + freehandStrokes.length}</span>
                   </div>
                   <div className="flex justify-between text-sm">
                     <span className="text-muted-foreground">Site Photos</span>
@@ -525,18 +575,75 @@ export default function SiteVisitDetailPage() {
         </div>
       )}
 
+      {/* Canvas Mode Choice Dialog */}
+      <AlertDialog open={showModeChoice} onOpenChange={setShowModeChoice}>
+        <AlertDialogContent className="max-w-sm">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Choose Drawing Mode</AlertDialogTitle>
+            <AlertDialogDescription>
+              How do you want to work with the floor plan?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <div className="flex flex-col gap-2 py-2">
+            <Button
+              variant="outline"
+              className="justify-start gap-3 h-auto py-3"
+              onClick={() => openAnnotator('image_annotation')}
+            >
+              <PenLine className="size-5 shrink-0 text-teal-400" />
+              <div className="text-left">
+                <div className="font-medium text-sm">Annotate Image</div>
+                <div className="text-xs text-muted-foreground">Draw measurements over the floor plan</div>
+              </div>
+            </Button>
+            <Button
+              variant="outline"
+              className="justify-start gap-3 h-auto py-3"
+              onClick={() => openAnnotator('blank_canvas')}
+            >
+              <Pencil className="size-5 shrink-0 text-teal-400" />
+              <div className="text-left">
+                <div className="font-medium text-sm">Blank Canvas</div>
+                <div className="text-xs text-muted-foreground">Sketch from scratch without the image</div>
+              </div>
+            </Button>
+            <Button
+              variant="outline"
+              className="justify-start gap-3 h-auto py-3"
+              onClick={() => openAnnotator('image_and_canvas')}
+            >
+              <Layers className="size-5 shrink-0 text-teal-400" />
+              <div className="text-left">
+                <div className="font-medium text-sm">Image + Canvas</div>
+                <div className="text-xs text-muted-foreground">Position the image on a canvas, draw around it</div>
+              </div>
+            </Button>
+          </div>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
       {/* Floor Plan Annotator */}
-      {annotatorOpen && quotation.floorPlanUrl && (
+      {annotatorOpen && (
         <FloorPlanAnnotator
           open={annotatorOpen}
           onClose={() => setAnnotatorOpen(false)}
           imageUrl={quotation.floorPlanUrl}
+          canvasMode={canvasMode}
           annotations={annotations}
+          freehandStrokes={freehandStrokes}
+          imageTransform={imageTransform}
           readOnly={!canEdit}
-          onSave={(updated) => {
-            setAnnotations(updated);
-            saveFloorPlanAnnotations(quotation.id, updated);
-            toast.success(`${updated.length} annotation${updated.length !== 1 ? 's' : ''} saved`);
+          onSave={(updatedAnnotations, updatedStrokes, updatedMode, updatedTransform) => {
+            setAnnotations(updatedAnnotations);
+            setFreehandStrokes(updatedStrokes);
+            setCanvasMode(updatedMode);
+            setImageTransform(updatedTransform);
+            saveCanvasData(quotation.id, updatedAnnotations, updatedStrokes, updatedMode, updatedTransform);
+            const total = updatedAnnotations.length + updatedStrokes.length;
+            toast.success(`${total} item${total !== 1 ? 's' : ''} saved`);
           }}
         />
       )}

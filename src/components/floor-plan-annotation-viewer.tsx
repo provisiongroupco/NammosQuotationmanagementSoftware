@@ -75,16 +75,16 @@ export function FloorPlanAnnotationViewer({
       {(hasContent || (imageUrl && imageTransform)) && (
         <svg
           className="absolute inset-0 w-full h-full pointer-events-none"
-          viewBox={showWhiteCanvas ? '0 0 100 75' : '0 0 100 100'}
-          preserveAspectRatio={showWhiteCanvas ? 'xMidYMid meet' : 'none'}
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
         >
           {/* Grid for blank canvas */}
           {showWhiteCanvas && (
             <g opacity={0.06}>
-              {Array.from({ length: 20 }, (_, i) => (
-                <line key={`gv-${i}`} x1={i * 5} y1={0} x2={i * 5} y2={75} stroke="#999" strokeWidth={0.15} />
+              {Array.from({ length: 21 }, (_, i) => (
+                <line key={`gv-${i}`} x1={i * 5} y1={0} x2={i * 5} y2={100} stroke="#999" strokeWidth={0.15} />
               ))}
-              {Array.from({ length: 15 }, (_, i) => (
+              {Array.from({ length: 21 }, (_, i) => (
                 <line key={`gh-${i}`} x1={0} y1={i * 5} x2={100} y2={i * 5} stroke="#999" strokeWidth={0.15} />
               ))}
             </g>

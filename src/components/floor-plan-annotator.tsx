@@ -666,8 +666,8 @@ export function FloorPlanAnnotator({
           <svg
             ref={svgRef}
             className="absolute inset-0 w-full h-full"
-            viewBox="0 0 100 75"
-            preserveAspectRatio={resolvedCanvasMode === 'image_annotation' ? 'none' : 'xMidYMid meet'}
+            viewBox="0 0 100 100"
+            preserveAspectRatio="none"
             style={{
               cursor: mode === 'freehand' && !readOnly ? 'crosshair' :
                 mode === 'draw' && !readOnly ? 'crosshair' :
@@ -682,10 +682,10 @@ export function FloorPlanAnnotator({
             {/* Grid for blank/image+canvas */}
             {showWhiteCanvas && (
               <g opacity={0.08}>
-                {Array.from({ length: 20 }, (_, i) => (
-                  <line key={`gv-${i}`} x1={i * 5} y1={0} x2={i * 5} y2={75} stroke="#999" strokeWidth={0.15} />
+                {Array.from({ length: 21 }, (_, i) => (
+                  <line key={`gv-${i}`} x1={i * 5} y1={0} x2={i * 5} y2={100} stroke="#999" strokeWidth={0.15} />
                 ))}
-                {Array.from({ length: 15 }, (_, i) => (
+                {Array.from({ length: 21 }, (_, i) => (
                   <line key={`gh-${i}`} x1={0} y1={i * 5} x2={100} y2={i * 5} stroke="#999" strokeWidth={0.15} />
                 ))}
               </g>
